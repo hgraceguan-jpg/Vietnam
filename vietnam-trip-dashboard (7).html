@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vietnam Corporate Trip 2026 — ExComm Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  /* Backgrounds */
+  --bg:#F4F5F7;       /* page background — light grey */
+  --bg2:#0F2044;      /* header — deep navy */
+  --bg3:#FFFFFF;      /* card surface — white */
+  --bg4:#F8F9FB;      /* table header / hover */
+  /* Borders */
+  --border:#E2E8F0;
+  --border2:#CBD5E1;
+  /* Navy accent (used where dark was gold) */
+  --navy:#0F2044;
+  --navy-mid:#1A3362;
+  --navy-light:#EFF4FF;
+  /* Text */
+  --text:#0F172A;
+  --text2:#475569;
+  --text3:#94A3B8;
+  /* Semantic colours */
+  --green:#16A34A;    --green-dim:#F0FDF4;  --green-border:#BBF7D0;
+  --red:#DC2626;      --red-dim:#FEF2F2;    --red-border:#FECACA;
+  --blue:#1D4ED8;     --blue-dim:#EFF4FF;   --blue-border:#BFDBFE;
+  --amber:#D97706;    --amber-dim:#FFFBEB;  --amber-border:#FDE68A;
+  --indigo:#4F46E5;
+  /* Tier badges */
+  --t4-bg:#FFF7ED;    --t4-text:#C2410C;    --t4-border:#FED7AA;
+  --t3-bg:#EFF6FF;    --t3-text:#1D4ED8;    --t3-border:#BFDBFE;
+  /* Shadows */
+  --shadow-sm:0 1px 3px rgba(15,32,68,.07),0 1px 2px rgba(15,32,68,.04);
+  --shadow:0 4px 16px rgba(15,32,68,.08),0 1px 4px rgba(15,32,68,.04);
+}
+html{font-size:15px;scroll-behavior:smooth;}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;}
+
+/* ── TOPBAR (deep navy) ── */
+.topbar{background:var(--bg2);border-bottom:2px solid rgba(255,255,255,0.06);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(15,32,68,.25);}
+.topbar-inner{max-width:1440px;margin:0 auto;padding:0 40px;}
+.header-top{padding:28px 0 20px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;}
+.header-title{font-family:'Playfair Display',serif;font-size:clamp(20px,3vw,34px);font-weight:700;color:#fff;letter-spacing:-0.02em;}
+.header-title em{font-style:italic;color:#A8BFFF;font-weight:400;}
+.header-meta{font-size:12px;color:rgba(255,255,255,.55);margin-top:5px;}
+.header-pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;}
+.pill{padding:3px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.18);font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.65);letter-spacing:.04em;background:rgba(255,255,255,.06);}
+.hotel-toggles{display:flex;gap:8px;flex-shrink:0;padding-top:4px;}
+.hotel-btn{padding:7px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:transparent;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;color:rgba(255,255,255,.55);}
+.hotel-btn.on4{background:rgba(194,65,12,.2);border-color:rgba(194,65,12,.6);color:#FED7AA;}
+.hotel-btn.on3{background:rgba(29,78,216,.2);border-color:rgba(29,78,216,.5);color:#BFDBFE;}
+
+/* ── NAV TABS (on navy) ── */
+.nav-tabs{display:flex;border-top:1px solid rgba(255,255,255,.08);overflow-x:auto;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{padding:11px 20px;font-size:13px;font-weight:500;color:rgba(255,255,255,.5);cursor:pointer;border:none;background:transparent;white-space:nowrap;border-bottom:2px solid transparent;transition:all .15s;display:flex;align-items:center;gap:6px;margin-bottom:-1px;}
+.nav-tab:hover{color:rgba(255,255,255,.85);}
+.nav-tab.active{color:#fff;border-bottom-color:#fff;}
+
+/* ── MAIN (light grey page) ── */
+.main{max-width:1440px;margin:0 auto;padding:32px 40px 80px;}
+.tab-section{display:none;}
+.tab-section.active{display:block;}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.sec-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);background:var(--blue-dim);padding:3px 9px;border:1px solid var(--blue-border);}
+.sec-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:600;color:var(--navy);letter-spacing:-.01em;}
+.sec-line{flex:1;height:1px;background:var(--border);}
+
+/* ── KPI STRIP ── */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+.kpi-card{background:var(--bg3);border:1px solid var(--border);padding:18px 20px;box-shadow:var(--shadow-sm);}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.kpi-icon{font-size:16px;}
+.kpi-badge{font-size:9px;font-family:'IBM Plex Mono',monospace;color:var(--green);background:var(--green-dim);padding:2px 6px;border:1px solid var(--green-border);}
+.kpi-val{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--navy);line-height:1;}
+.kpi-label{font-size:11px;color:var(--text2);margin-top:4px;}
+
+/* ── TABLE ── */
+.table-wrap{background:var(--bg3);border:1px solid var(--border);overflow-x:auto;box-shadow:var(--shadow-sm);}
+table{width:100%;border-collapse:collapse;min-width:860px;}
+thead tr{background:var(--navy);}
+th{padding:10px 13px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);text-align:left;border-bottom:none;white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--bg4);}
+td{padding:12px 13px;font-size:12px;color:var(--text);vertical-align:middle;}
+.ag-name{font-weight:600;font-size:13px;color:var(--navy);display:block;}
+.ag-dest{font-size:11px;color:var(--text2);margin-top:2px;}
+.tbadge{display:inline-flex;align-items:center;padding:2px 7px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;border-radius:2px;white-space:nowrap;}
+.t4{background:var(--t4-bg);color:var(--t4-text);border:1px solid var(--t4-border);}
+.t3{background:var(--t3-bg);color:var(--t3-text);border:1px solid var(--t3-border);}
+.tcol{display:flex;flex-direction:column;gap:4px;}
+.phi{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--navy);}
+.phi.lo{color:var(--green);}
+.psub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3);display:block;margin-top:1px;}
+.btag{display:inline-block;margin-top:4px;padding:2px 7px;font-size:10px;font-weight:600;background:var(--green-dim);border:1px solid var(--green-border);color:var(--green);}
+.aln{font-size:12px;color:var(--text);display:block;font-weight:500;}
+.flt{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text2);display:block;margin-top:2px;}
+
+/* ══════════════════════════════════
+   PRICE TAB
+══════════════════════════════════ */
+.price-section-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:var(--navy);margin-bottom:4px;}
+.price-section-sub{font-size:12px;color:var(--text3);margin-bottom:24px;}
+.price-panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.price-panel{background:var(--bg3);border:1px solid var(--border);padding:20px 22px;box-shadow:var(--shadow-sm);}
+.panel-tag{display:inline-block;padding:3px 10px;border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px;}
+.panel-tag.t4tag{background:var(--t4-bg);color:var(--t4-text);border:1px solid var(--t4-border);}
+.panel-tag.t3tag{background:var(--t3-bg);color:var(--t3-text);border:1px solid var(--t3-border);}
+.hbar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.hbar-label{width:140px;flex-shrink:0;font-size:11px;color:var(--text2);text-align:right;}
+.hbar-track{flex:1;height:22px;background:var(--bg4);border:1px solid var(--border);position:relative;}
+.hbar-fill{height:100%;display:flex;align-items:center;padding-left:8px;min-width:80px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+.hbar-fill.hf-green{background:linear-gradient(90deg,#15803d,#22c55e);}
+.hbar-fill.hf-blue{background:linear-gradient(90deg,#1e40af,#3b82f6);}
+.hbar-fill.hf-red{background:linear-gradient(90deg,#b91c1c,#ef4444);}
+.hbar-val{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;color:#fff;white-space:nowrap;}
+
+/* Column chart */
+.col-chart-wrap{background:var(--bg3);border:1px solid var(--border);padding:22px 24px;margin-bottom:20px;box-shadow:var(--shadow-sm);}
+.col-chart-title{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);margin-bottom:20px;}
+.col-chart{display:flex;align-items:flex-end;gap:10px;height:160px;border-bottom:1px solid var(--border);position:relative;}
+.col-bar-wrap{display:flex;flex-direction:column;align-items:center;flex:1;height:100%;justify-content:flex-end;}
+.col-bar{width:100%;border-radius:2px 2px 0 0;min-height:4px;transition:height .6s cubic-bezier(.4,0,.2,1);}
+.y-tick{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);}
+
+/* Stat callouts */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.stat-card{background:var(--bg3);border:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm);}
+.stat-card.green-card{border-left:3px solid var(--green);}
+.stat-card.red-card{border-left:3px solid var(--red);}
+.stat-card.gold-card{border-left:3px solid var(--amber);}
+.stat-icon{font-size:14px;flex-shrink:0;}
+.stat-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);}
+.stat-val{font-size:13px;font-weight:600;color:var(--navy);margin-top:3px;}
+.stat-val em{font-style:normal;color:var(--green);}
+.stat-val.r em{color:var(--red);}
+.stat-val.g em{color:var(--green);}
+.stat-val.a em{color:var(--amber);}
+
+/* ══════════════════════════════════
+   AGENCY SELECTOR (shared)
+══════════════════════════════════ */
+.ag-selector-bar{margin-bottom:20px;}
+.ag-selector-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
+.ag-toggles{display:flex;flex-wrap:wrap;gap:7px;}
+.ag-tog{display:flex;align-items:center;gap:7px;padding:6px 12px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;transition:all .15s;user-select:none;border-radius:2px;box-shadow:var(--shadow-sm);}
+.ag-tog:hover{border-color:var(--border2);background:var(--bg4);}
+.ag-tog.on{border-color:var(--blue);background:var(--blue-dim);}
+.ag-tog.on .tog-box{background:var(--blue);border-color:var(--blue);}
+.ag-tog.on .tog-box::after{opacity:1;}
+.tog-box{width:13px;height:13px;border:1.5px solid var(--border2);border-radius:2px;flex-shrink:0;position:relative;transition:all .15s;}
+.tog-box::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700;opacity:0;}
+.tog-name{font-size:12px;font-weight:500;color:var(--text);}
+.tog-tier{font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace;}
+.ag-sel-actions{display:flex;gap:8px;margin-top:10px;align-items:center;}
+.sel-btn{padding:5px 14px;background:transparent;border:1px solid var(--border2);color:var(--text2);font-family:'IBM Plex Sans',sans-serif;font-size:11px;font-weight:500;cursor:pointer;border-radius:2px;transition:all .15s;}
+.sel-btn:hover{color:var(--navy);border-color:var(--navy);}
+.sel-btn.sel-all{background:var(--navy);border-color:var(--navy);color:#fff;}
+.sel-btn.sel-all:hover{background:var(--navy-mid);}
+.sel-count{font-size:12px;color:var(--text2);padding:5px 0;}
+.sel-count strong{color:var(--navy);}
+
+/* ── ITINERARY ── */
+.itin-grid{display:grid;gap:14px;}
+.itin-grid.g1{grid-template-columns:1fr;}
+.itin-grid.g2{grid-template-columns:repeat(2,1fr);}
+.itin-grid.g3{grid-template-columns:repeat(3,1fr);}
+.itin-grid.g4{grid-template-columns:repeat(2,1fr);}
+.itin-card{background:var(--bg3);border:1px solid var(--border);padding:20px 22px;box-shadow:var(--shadow-sm);}
+.itin-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--navy);margin-bottom:3px;}
+.itin-meta{font-size:11px;color:var(--text2);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.itin-days{display:flex;flex-direction:column;gap:10px;}
+.itin-day{display:flex;gap:12px;}
+.day-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--blue);background:var(--blue-dim);padding:3px 7px;height:fit-content;flex-shrink:0;border:1px solid var(--blue-border);letter-spacing:.05em;}
+.day-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.day-detail{font-size:11px;color:var(--text2);line-height:1.5;}
+
+/* ── PROS/CONS CARDS ── */
+.pc-grid{display:grid;gap:14px;}
+.pc-grid.g1{grid-template-columns:1fr;}
+.pc-grid.g2{grid-template-columns:repeat(2,1fr);}
+.pc-grid.g3{grid-template-columns:repeat(3,1fr);}
+.pc-grid.g4{grid-template-columns:repeat(2,1fr);}
+.pc-card{background:var(--bg3);border:1px solid var(--border);box-shadow:var(--shadow-sm);}
+.pc-card.rec-border{border-top:3px solid var(--green);}
+.pc-card.strat-border{border-top:3px solid var(--indigo);}
+.pc-card-head{padding:14px 18px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.pc-card-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--navy);}
+.pc-card-dest{font-size:11px;color:var(--text2);margin-top:3px;}
+.pc-price{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--navy);text-align:right;flex-shrink:0;white-space:nowrap;}
+.pc-body{padding:13px 18px 16px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.pcc-title{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:8px;}
+.pcc-title.g{color:var(--green);}
+.pcc-title.r{color:var(--red);}
+.pcc-list{list-style:none;display:flex;flex-direction:column;gap:5px;}
+.pcc-list li{font-size:11.5px;color:var(--text2);line-height:1.4;padding-left:11px;position:relative;}
+.pros-col .pcc-list li::before{content:'';position:absolute;left:1px;top:6px;width:4px;height:4px;border-radius:50%;background:var(--green);opacity:.6;}
+.cons-col .pcc-list li::before{content:'';position:absolute;left:1px;top:6px;width:4px;height:4px;border-radius:50%;background:var(--red);opacity:.6;}
+
+/* ── COMPARE CARDS ── */
+.cmp-info{font-size:12px;color:var(--text2);}
+.cmp-info strong{color:var(--navy);}
+.cmp-grid{display:grid;gap:14px;}
+.cmp-grid.g1{grid-template-columns:1fr;}
+.cmp-grid.g2{grid-template-columns:repeat(2,1fr);}
+.cmp-grid.g3{grid-template-columns:repeat(3,1fr);}
+.cmp-grid.g4{grid-template-columns:repeat(2,1fr);}
+.cmp-card{background:var(--bg3);border:1px solid var(--border);display:flex;flex-direction:column;box-shadow:var(--shadow-sm);}
+.cmp-card.rec{border-color:var(--green-border);}
+.cmp-card.strat{border-color:#C7D2FE;}
+.cmp-strip{height:3px;background:var(--border);}
+.cmp-card.rec .cmp-strip{background:var(--green);}
+.cmp-card.strat .cmp-strip{background:var(--indigo);}
+.cmp-head{padding:15px 17px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.cmp-agency{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--navy);line-height:1.3;}
+.cmp-dest{font-size:11px;color:var(--text2);margin-top:4px;}
+.cmp-price-block{text-align:right;flex-shrink:0;}
+.cmp-price{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--navy);line-height:1;}
+.cmp-pnote{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);margin-top:3px;}
+.cmp-body{padding:13px 17px 15px;flex:1;display:flex;flex-direction:column;gap:11px;}
+.cmp-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding-bottom:11px;border-bottom:1px solid var(--border);}
+.cm-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--text3);display:block;margin-bottom:3px;}
+.cm-val{font-size:12px;font-weight:600;color:var(--navy);}
+.cmp-pc{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.cpc-t{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.cpc-t.p{color:var(--green);}
+.cpc-t.c{color:var(--red);}
+.cpc-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.p .cpc-dot{background:var(--green);}
+.c .cpc-dot{background:var(--red);}
+.cpc-list{list-style:none;display:flex;flex-direction:column;gap:4px;}
+.cpc-list li{font-size:11px;color:var(--text2);line-height:1.4;padding-left:10px;position:relative;}
+.cpc-list.pl li::before{content:'';position:absolute;left:1px;top:6px;width:4px;height:4px;border-radius:50%;background:var(--green);opacity:.6;}
+.cpc-list.cl li::before{content:'';position:absolute;left:1px;top:6px;width:4px;height:4px;border-radius:50%;background:var(--red);opacity:.6;}
+.cmp-ribbon{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.07em;text-transform:uppercase;margin-top:auto;width:fit-content;}
+.rb-g{background:var(--green-dim);border:1px solid var(--green-border);color:var(--green);}
+.rb-i{background:#EEF2FF;border:1px solid #C7D2FE;color:var(--indigo);}
+.empty-box{padding:56px;text-align:center;color:var(--text3);font-size:13px;background:var(--bg3);border:1px solid var(--border);box-shadow:var(--shadow-sm);}
+.empty-box strong{display:block;font-family:'Playfair Display',serif;font-size:19px;color:var(--text2);margin-bottom:6px;}
+
+/* ── RECOMMENDATION ── */
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:20px;}
+.rec-card{background:var(--bg3);border:1px solid var(--border);box-shadow:var(--shadow-sm);}
+.rec-card.p{border-top:3px solid var(--green);}
+.rec-card.s{border-top:3px solid var(--blue);}
+.rec-card.st{border-top:3px solid var(--indigo);}
+.rec-top{padding:20px 20px 16px;border-bottom:1px solid var(--border);}
+.rec-type{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:10px;}
+.rt-g{color:var(--green);}
+.rt-b{color:var(--blue);}
+.rt-i{color:var(--indigo);}
+.rec-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--navy);line-height:1.3;margin-bottom:4px;}
+.rec-price{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--green);line-height:1;margin:12px 0 10px;}
+.rec-price span{font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--text2);font-weight:400;}
+.rec-desc{font-size:12px;color:var(--text2);line-height:1.6;}
+.rec-body{padding:14px 20px;}
+.rec-list{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.rec-list li{font-size:12px;color:var(--text2);padding-left:13px;position:relative;line-height:1.4;}
+.rec-list li::before{content:'→';position:absolute;left:0;color:var(--text3);font-size:11px;}
+.note-bar{background:var(--amber-dim);border:1px solid var(--amber-border);border-left:3px solid var(--amber);padding:11px 17px;font-size:11.5px;color:#92400E;line-height:1.6;}
+
+/* ── NEXT STEPS ── */
+.steps-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+.step-card{background:var(--bg3);border:1px solid var(--border);padding:18px;box-shadow:var(--shadow-sm);}
+.step-num{font-family:'Playfair Display',serif;font-size:36px;font-weight:400;color:var(--border2);line-height:1;margin-bottom:12px;}
+.step-title{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px;}
+.step-desc{font-size:11.5px;color:var(--text2);line-height:1.55;}
+
+@media(max-width:900px){
+  .topbar-inner,.main{padding-left:16px;padding-right:16px;}
+  .kpi-strip,.price-panels,.stat-row{grid-template-columns:repeat(2,1fr);}
+  .steps-grid{grid-template-columns:repeat(2,1fr);}
+  .header-top{flex-direction:column;}
+  .itin-grid.g3,.pc-grid.g3,.cmp-grid.g3{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+<style>
+/* ── PASSWORD GATE ── */
+#pw-gate{position:fixed;inset:0;z-index:9999;background:#0F2044;display:flex;align-items:center;justify-content:center;}
+#pw-gate.hidden{display:none;}
+.pw-box{width:100%;max-width:400px;padding:40px;text-align:center;}
+.pw-logo{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#fff;letter-spacing:-0.02em;margin-bottom:6px;}
+.pw-logo em{font-style:italic;color:#A8BFFF;font-weight:400;}
+.pw-sub{font-size:12px;color:rgba(255,255,255,.45);margin-bottom:36px;font-family:'IBM Plex Sans',sans-serif;}
+.pw-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);text-align:left;display:block;margin-bottom:8px;}
+.pw-input{width:100%;padding:12px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.08em;outline:none;transition:border .18s;margin-bottom:12px;}
+.pw-input:focus{border-color:rgba(255,255,255,.4);}
+.pw-input.error{border-color:#ef4444;animation:shake .3s;}
+.pw-btn{width:100%;padding:12px;background:#fff;color:#0F2044;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;border:none;cursor:pointer;letter-spacing:.04em;transition:background .15s;}
+.pw-btn:hover{background:#e2e8f0;}
+.pw-err{font-size:11px;color:#fca5a5;margin-top:10px;font-family:'IBM Plex Sans',sans-serif;min-height:16px;}
+.pw-divider{width:40px;height:1px;background:rgba(255,255,255,.12);margin:28px auto;}
+.pw-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.2);text-transform:uppercase;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+
+<!-- ── PASSWORD GATE ── -->
+<div id="pw-gate">
+  <div class="pw-box">
+    <div class="pw-logo">Vietnam <em>Corporate Trip</em> 2026</div>
+    <div class="pw-sub">Travel Agency Comparison Dashboard · ExComm Briefing</div>
+    <div class="pw-divider"></div>
+    <label class="pw-label">Access Password</label>
+    <input id="pw-input" class="pw-input" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')checkPw()">
+    <button class="pw-btn" onclick="checkPw()">UNLOCK DASHBOARD →</button>
+    <div class="pw-err" id="pw-err"></div>
+    <div class="pw-divider"></div>
+    <div class="pw-badge">Acceltech Philippines · Confidential</div>
+  </div>
+</div>
+
+<script>
+function checkPw(){
+  const val = document.getElementById('pw-input').value;
+  const inp = document.getElementById('pw-input');
+  const err = document.getElementById('pw-err');
+  if(val === 'Vietnam2026'){
+    document.getElementById('pw-gate').classList.add('hidden');
+    err.textContent = '';
+  } else {
+    inp.classList.add('error');
+    err.textContent = 'Incorrect password. Please try again.';
+    setTimeout(()=>inp.classList.remove('error'),400);
+    inp.value='';
+    inp.focus();
+  }
+}
+</script>
+
+<!-- ── TOPBAR ── -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="header-top">
+      <div>
+        <div class="header-title">Vietnam <em>Corporate Trip</em> 2026</div>
+        <div class="header-meta">Travel Agency Comparison Dashboard · 11 Agencies Evaluated · 35 Travelers</div>
+        <div class="header-pills">
+          <span class="pill">March 2026</span>
+          <span class="pill">ExComm Briefing</span>
+          <span class="pill">₱25K–₱54K range</span>
+        </div>
+      </div>
+      <div class="hotel-toggles">
+        <button class="hotel-btn on4" id="hbtn4" onclick="toggleHotel('4')">4★ HOTEL</button>
+        <button class="hotel-btn on3" id="hbtn3" onclick="toggleHotel('3')">3★ HOTEL</button>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" onclick="showTab('overview',this)">▦ Overview</button>
+      <button class="nav-tab" onclick="showTab('prices',this)">₱ Prices</button>
+      <button class="nav-tab" onclick="showTab('compare',this)">⇄ Compare</button>
+      <button class="nav-tab" onclick="showTab('itinerary',this)">✈ Itinerary</button>
+      <button class="nav-tab" onclick="showTab('recommendation',this)">★ Recommendation</button>
+      <button class="nav-tab" onclick="showTab('nextsteps',this)">→ Next Steps</button>
+    </nav>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ══ OVERVIEW ══ -->
+<div id="tab-overview" class="tab-section active">
+  <div class="sec-head"><span class="sec-tag">01</span><span class="sec-title">All Agencies at a Glance</span><div class="sec-line"></div></div>
+  <div class="kpi-strip">
+    <div class="kpi-card"><div class="kpi-top"><span class="kpi-icon">🏢</span><span class="kpi-badge">evaluated</span></div><div class="kpi-val">11</div><div class="kpi-label">Agencies Reviewed</div></div>
+    <div class="kpi-card"><div class="kpi-top"><span class="kpi-icon">👥</span><span class="kpi-badge">confirmed</span></div><div class="kpi-val">35</div><div class="kpi-label">Travelers</div></div>
+    <div class="kpi-card"><div class="kpi-top"><span class="kpi-icon">💰</span><span class="kpi-badge">best price</span></div><div class="kpi-val" style="color:var(--green)">₱25,488</div><div class="kpi-label">Lowest 4★ / Pax</div></div>
+    <div class="kpi-card"><div class="kpi-top"><span class="kpi-icon">🏨</span><span class="kpi-badge">shortlisted</span></div><div class="kpi-val">3</div><div class="kpi-label">Recommended</div></div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Agency</th><th>Tier</th><th>Price / Pax</th><th>Destination</th><th>Airline &amp; Schedule</th><th>Meals</th><th>Baggage</th><th>Days</th></tr></thead><tbody id="ov-tbody"></tbody></table></div>
+</div>
+
+<!-- ══ PRICES ══ -->
+<div id="tab-prices" class="tab-section">
+  <div class="price-section-title">Price Comparison</div>
+  <div class="price-section-sub">All prices per person. Green bar = lowest in tier. Red bar = highest.</div>
+  <div class="price-panels" id="price-panels"></div>
+  <div class="col-chart-wrap">
+    <div class="col-chart-title">Lowest Price Per Agency (PHP)</div>
+    <div style="display:flex;gap:0;align-items:flex-end;">
+      <div style="display:flex;flex-direction:column;justify-content:space-between;height:160px;padding-right:8px;flex-shrink:0;">
+        <span class="y-tick" style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3)">₱60K</span>
+        <span class="y-tick" style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3)">₱45K</span>
+        <span class="y-tick" style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3)">₱30K</span>
+        <span class="y-tick" style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3)">₱15K</span>
+        <span class="y-tick" style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3)">₱0K</span>
+      </div>
+      <div class="col-chart" id="col-chart" style="flex:1;"></div>
+    </div>
+  </div>
+  <div class="stat-row" id="stat-callouts"></div>
+</div>
+
+<!-- ══ COMPARE ══ -->
+<div id="tab-compare" class="tab-section">
+  <div class="sec-head"><span class="sec-tag">03</span><span class="sec-title">Compare Agencies</span><div class="sec-line"></div></div>
+
+  <!-- Selector toolbar -->
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+    <div class="cmp-info">Select agencies to compare. <strong id="cmp-count">0 selected</strong></div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <!-- View mode toggle -->
+      <div style="display:flex;border:1px solid var(--border2);border-radius:2px;overflow:hidden;">
+        <button id="view-btn-pc" onclick="setCmpView('pc')" style="padding:6px 14px;font-size:11px;font-weight:600;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;border:none;background:#0F2044;color:#fff;transition:all .15s;">✓✗ Pros &amp; Cons</button>
+        <button id="view-btn-full" onclick="setCmpView('full')" style="padding:6px 14px;font-size:11px;font-weight:600;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;border:none;background:transparent;color:#94A3B8;border-left:1px solid #E2E8F0;transition:all .15s;">⊞ Full Details</button>
+      </div>
+      <button class="sel-btn sel-all" onclick="selAll('cmp')">Select All</button>
+      <button class="sel-btn" onclick="clearSel('cmp')">Clear</button>
+    </div>
+  </div>
+
+  <div class="ag-toggles" id="cmp-toggles"></div>
+  <div style="height:20px"></div>
+  <div id="cmp-output"><div class="empty-box"><strong>No agencies selected</strong>Tick agencies above to compare side by side.</div></div>
+</div>
+
+<!-- ══ ITINERARY ══ -->
+<div id="tab-itinerary" class="tab-section">
+  <div class="sec-head"><span class="sec-tag">04</span><span class="sec-title">Itinerary Overview</span><div class="sec-line"></div></div>
+  <div class="ag-selector-bar">
+    <div class="ag-selector-label">Filter agencies to display</div>
+    <div class="ag-toggles" id="itin-toggles"></div>
+    <div class="ag-sel-actions">
+      <button class="sel-btn sel-all" onclick="selAll('itin')">All</button>
+      <button class="sel-btn" onclick="clearSel('itin')">Clear</button>
+      <span class="sel-count" id="itin-count"><strong>All</strong> agencies shown</span>
+    </div>
+  </div>
+  <div class="itin-grid g3" id="itin-grid"></div>
+</div>
+
+<!-- ══ RECOMMENDATION ══ -->
+<div id="tab-recommendation" class="tab-section">
+  <div class="sec-head"><span class="sec-tag">06</span><span class="sec-title">Recommendation Summary</span><div class="sec-line"></div></div>
+  <div class="rec-grid">
+    <div class="rec-card p"><div class="rec-top"><div class="rec-type rt-g">★ Best Overall Value · 4-Star</div><div class="rec-name">Covenant Travel &amp; Tours</div><div class="rec-price">₱25,488 <span>/ pax</span></div><div class="rec-desc">Lowest cost 4-star package with the most comprehensive inclusions. Strongest value for money among all 11 agencies evaluated.</div></div><div class="rec-body"><ul class="rec-list"><li>7 meals — most of any package</li><li>20kg check-in + 7kg carry-on</li><li>Direct Bamboo Airways to Da Nang</li><li>Filipino tour escort + full bus service</li><li>Travel tax &amp; insurance included</li></ul></div></div>
+    <div class="rec-card s"><div class="rec-top"><div class="rec-type rt-b">★ Best Budget · 3-Star</div><div class="rec-name">Fare Option Travel Services</div><div class="rec-price">₱29,888 <span>/ pax</span></div><div class="rec-desc">Competitive 3-star package with the largest baggage allowance. Flexible add-on meal options available.</div></div><div class="rec-body"><ul class="rec-list"><li>23kg check-in — largest of all agencies</li><li>Optional meals: +₱600 Lunch, +₱660 Dinner</li><li>Full bus service + tour guide</li><li>Travel tax &amp; insurance included</li></ul></div></div>
+    <div class="rec-card s"><div class="rec-top"><div class="rec-type rt-b">★ Best Experience · 3-Star</div><div class="rec-name">Royale Wonders Travel &amp; Tours</div><div class="rec-price">₱30,019 <span>/ pax</span></div><div class="rec-desc">Richest itinerary inclusions at 3-star price. Cost-competitive even with baggage add-on.</div></div><div class="rec-body"><ul class="rec-list"><li>4 meals — best meal value in 3★ class</li><li>Ba Na Hill cable car (2-way) included</li><li>Coconut boat + cultural village experience</li><li>Direct AirAsia flight</li></ul></div></div>
+    <div class="rec-card st"><div class="rec-top"><div class="rec-type rt-i">◆ Strategic Partner Option</div><div class="rec-name">H.I.S. Travel (Options 1 &amp; 2)</div><div class="rec-price" style="font-size:20px">₱41,620–53,620 <span>/ pax</span></div><div class="rec-desc">While pricier, existing relationship with H.I.S. Travel offers greater operational reliability and risk mitigation.</div></div><div class="rec-body"><ul class="rec-list"><li>HIS (2): 9 meals + Ba Na Hills — most comprehensive</li><li>HIS (1): Unique Ho Chi Minh + Mekong experience</li><li>20kg baggage on both options</li><li>Confirmed hotel properties</li></ul></div></div>
+  </div>
+  <div class="note-bar">⚠ Data note: Fare Option baggage is 23kg check-in. Royale Wonders includes only 7kg carry-on — travelers requiring 20kg should account for add-on costs. Covenant Travel's confirmation deadline was Feb 25, 2026 — re-confirm availability prior to deposit.</div>
+</div>
+
+<!-- ══ NEXT STEPS ══ -->
+<div id="tab-nextsteps" class="tab-section">
+  <div class="sec-head"><span class="sec-tag">07</span><span class="sec-title">Next Steps</span><div class="sec-line"></div></div>
+  <div class="steps-grid">
+    <div class="step-card"><div class="step-num">01</div><div class="step-title">ExComm Approval</div><div class="step-desc">Confirm final agency — Covenant (4★), Fare Option (3★), Royale Wonders (3★), or H.I.S. Travel as strategic partner.</div></div>
+    <div class="step-card"><div class="step-num">02</div><div class="step-title">Decide Hotel Tier</div><div class="step-desc">Confirm 3-star or 4-star accommodation, or offer both tiers to individual travelers.</div></div>
+    <div class="step-card"><div class="step-num">03</div><div class="step-title">Collect Headcount</div><div class="step-desc">Finalize 35-traveler list: full names, passport details, dietary restrictions, and room preferences.</div></div>
+    <div class="step-card"><div class="step-num">04</div><div class="step-title">Secure Deposit</div><div class="step-desc">Covenant Travel: ₱11,000/person deposit. Gaskie: 50% down 30 days prior. Re-confirm availability first.</div></div>
+    <div class="step-card"><div class="step-num">05</div><div class="step-title">Choose Travel Dates</div><div class="step-desc">Decide between April and June departure. Note price differences between months.</div></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ══════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════
+const AGENCIES = [
+  { id:'covenant', name:'Covenant Travel & Tours', short:'Covenant',
+    dest:'Da Nang + Hoi An', tier:['4'],
+    price4:25488, price3:null,
+    priceDisp4:'₱25,488', priceDisp3:null, priceSub:'per pax (4★)',
+    airline:'Bamboo Airways', flight:'🛫 03:50 · ↩ 23:15 · Direct',
+    meals:'7', mealsLabel:'(3B 2L 2D)', baggage:'20kg + 7kg carry', days:3,
+    isRec:true, recLabel:'Best Value 4★', isStrategic:false,
+    barColor:'#2ecc82',
+    pros:['Lowest cost among all 4★ options','Most meals: 7 included (3B 2L 2D)','20kg check-in + 7kg carry-on','Direct Bamboo Airways flight','Filipino tour escort for group','Travel tax & insurance included'],
+    cons:['Confirm deadline was Feb 25 — re-verify availability'],
+    itinerary:[
+      {day:'DAY 1',title:'Ba Na Mountain + French Village',detail:'Ba Na Mountain & French Village · Golden Bridge walk · ✦ Breakfast + Dinner'},
+      {day:'DAY 2',title:'Da Nang City + Hoi An',detail:'Dragon Bridge & APEC Park · Canaan Island – Coconut Boat Ride · Vietnamese Hotpot @ Hoi An Ancient Town · ✦ Breakfast + Lunch + Dinner'},
+      {day:'DAY 3',title:'Departure',detail:'Silk Shop & Da Nang Cathedral · Son Tra Peninsula & My Khe Beach · Jade Museum · ✦ Breakfast + Lunch'},
+    ]
+  },
+  { id:'fareoption', name:'Fare Option Travel Services', short:'Fare Option',
+    dest:'Da Nang + Hoi An', tier:['3'],
+    price4:null, price3:29888,
+    priceDisp3:'₱29,888', priceSub:'per pax (3★)',
+    airline:'Vietnam Airlines', flight:'🛫 04:05 · ↩ 18:40 · Via SGN',
+    meals:'2', mealsLabel:'(Breakfast)', baggage:'23kg check-in', days:3,
+    isRec:true, recLabel:'Best Budget 3★', isStrategic:false,
+    barColor:'#4a9ee8',
+    pros:['Cheapest 3★ Da Nang package','23kg check-in — largest baggage of all agencies','Optional meals: +₱600 Lunch, +₱660 Dinner/pax','Full bus service + tour guide','Travel tax & insurance included'],
+    cons:['3-star only','Only 2 meals by default (breakfasts)','2-stop route via SGN (longer travel time)'],
+    itinerary:[
+      {day:'DAY 1',title:'Free Day (Arrival, Da Nang)',detail:'Arrival & hotel check-in · Free Day'},
+      {day:'DAY 2',title:'Ba Na Hill + Hoi An',detail:'Ba Na Hill & Golden Bridge · French Village & Fantasy Park · Han Market shopping · ✦ Breakfast'},
+      {day:'DAY 3',title:'Cam Thanh + Hoi An',detail:'Cam Thanh Coconut Village · Hoi An Ancient Town · ✦ Breakfast'},
+    ]
+  },
+  { id:'royale', name:'Royale Wonders Travel & Tours', short:'Royale Wonders',
+    dest:'Da Nang + Hoi An', tier:['3'],
+    price4:null, price3:30019,
+    priceDisp3:'₱30,019', priceSub:'per pax (3★)',
+    airline:'AirAsia', flight:'🛫 06:05 · ↩ 20:55 · Direct',
+    meals:'4', mealsLabel:'(2B 1L 1D)', baggage:'7kg carry only', days:3,
+    isRec:true, recLabel:'Best Experience 3★', isStrategic:false,
+    barColor:'#9b59b6',
+    pros:['4 meals — best meal value in 3★','Ba Na Hill cable car (2-way) included','Coconut boat + cultural village experience','Direct AirAsia flight','Travel tax & insurance included'],
+    cons:['3-star only','Only 7kg carry-on (top-up needed)','Tipping not yet specified'],
+    itinerary:[
+      {day:'DAY 1',title:'Free Day (Arrival, Da Nang)',detail:'Arrival & hotel check-in · Free Day'},
+      {day:'DAY 2',title:'Marble Mountain + Hoi An',detail:'Marble Mountain · Cam Thanh Village + Coconut Boat · Hoi An Ancient Town + Japanese Bridge · ✦ Breakfast + Dinner'},
+      {day:'DAY 3',title:'Ba Na Hill + Departure',detail:"Ba Na Hill & L'Jardin Zone · Nui Chua Peak & Fantasy Park · Linh Chua Linh Tu Temple · ✦ Breakfast + Buffet Lunch"},
+    ]
+  },
+  { id:'alrayah', name:'Philippine Al-Rayah', short:'Al-Rayah',
+    dest:'Da Nang + Hoi An', tier:['3','4'],
+    price4:30220, price3:29320,
+    priceDisp3:'₱29,320–30,520', priceDisp4:'₱30,220–31,420', priceSub:'3★/4★ options',
+    airline:'Cebu Pacific', flight:'🛫 05:40 · ↩ 22:30 · Direct',
+    meals:'6', mealsLabel:'(2B 2L 2D)', baggage:'7kg carry only', days:3,
+    isRec:false, isStrategic:false,
+    barColor:'#f39c12',
+    pros:['6 meals included (2B 2L 2D)','Both 3★ and 4★ hotel options','Direct Cebu Pacific flight','Full bus + tour guide','Travel tax & insurance included'],
+    cons:['7kg carry-on only — no check-in baggage'],
+    itinerary:[
+      {day:'DAY 1',title:'Canaan Island + Hoi An',detail:'Canaan Island · Hoi An Ancient Town · ✦ Lunch + Dinner'},
+      {day:'DAY 2',title:'Ba Na Mountain + Wine Cellar',detail:'Ba Na Mountain with Cable Car · French Village & Golden Bridge · Debay Wine Cellar · ✦ Breakfast + Buffet Lunch + Dinner'},
+      {day:'DAY 3',title:'Free Day + Departure',detail:'Free Day · ✦ Breakfast'},
+    ]
+  },
+  { id:'travelplus1', name:'Travel Plus Intl — Da Nang', short:'Travel Plus (1)',
+    dest:'Da Nang + Hoi An', tier:['3','4'],
+    price4:38600, price3:38000,
+    priceDisp3:'₱38,000–41,900', priceDisp4:'₱38,600–42,500', priceSub:'3★/4★ options',
+    airline:'Cebu Pacific', flight:'🛫 19:50 · ↩ 22:30 · Direct',
+    meals:'3', mealsLabel:'(2B 1L)', baggage:'7kg carry only', days:3,
+    isRec:false, isStrategic:false,
+    barColor:'#1abc9c',
+    pros:['Both 3★ and 4★ options available','Direct flight','Full bus + tour guide','Travel tax & insurance included'],
+    cons:['More expensive vs competing agencies','7kg carry-on only'],
+    itinerary:[
+      {day:'DAY 1',title:'Free Day (Arrival, Da Nang)',detail:'Arrival & hotel check-in · Free Day'},
+      {day:'DAY 2',title:'Pink Church + Hoi An',detail:"Pink Church & Dragon Bridge · Cam Thanh – hands-on fishing · Hoi An: Covered Bridge, Museum of Trade Ceramics, Tan Ky House · Lantern boat ride on Hoai River · ✦ Breakfast"},
+      {day:'DAY 3',title:'Ba Na Hills + Departure',detail:"Ba Na Hills & Golden Bridge · Jardin D'Amour & Linh Ung Pagoda · Fantasy Park (cable car included) · ✦ Breakfast + Buffet Lunch"},
+    ]
+  },
+  { id:'travelplus2', name:'Travel Plus Intl — Hanoi', short:'Travel Plus (2)',
+    dest:'Hanoi', tier:['3','4'],
+    price4:34700, price3:33500,
+    priceDisp3:'₱33,500–40,000', priceDisp4:'₱34,700–41,500', priceSub:'3★/4★ options',
+    airline:'Cebu Pacific', flight:'🛫 05:05 · ↩ 08:25 · Direct',
+    meals:'2', mealsLabel:'(Breakfast)', baggage:'7kg carry only', days:3,
+    isRec:false, isStrategic:false,
+    barColor:'#6c757d',
+    pros:['Direct flight to Hanoi','Both 3★ and 4★ options','Full bus + tour guide','Travel tax & insurance included'],
+    cons:['Hanoi only — no beach destination','Only 2 meals','7kg carry-on only'],
+    itinerary:[
+      {day:'DAY 1',title:'Hanoi City Tour',detail:'Tran Quoc Pagoda · Ho Chi Minh Complex · Train Street & St. Joseph Cathedral · Hanoi Old Quarter · ✦ Breakfast'},
+      {day:'DAY 2',title:'Quang Phu Cau + Dong Xuan',detail:'Quang Phu Cau Incense Village · Dong Xuan Market · ✦ Breakfast'},
+      {day:'DAY 3',title:'Free Day (Hanoi)',detail:'Free Day (Hanoi) · ✦ Breakfast'},
+    ]
+  },
+  { id:'gaskie', name:'Gaskie Adventure Travel', short:'Gaskie',
+    dest:'Da Nang + Hoi An', tier:['3'],
+    price4:null, price3:33801,
+    priceDisp3:'₱33,801–44,801', priceSub:'per pax (3★)',
+    airline:'Cebu Pacific', flight:'🛫 19:55 · ↩ 22:30 · Direct',
+    meals:'6', mealsLabel:'(2B 2L 2D)', baggage:'20kg + 7kg carry', days:3,
+    isRec:false, isStrategic:false,
+    barColor:'#27ae60',
+    pros:['6 meals included','20kg check-in + 7kg carry-on','Pocket WiFi included (unlimited)','Full bus + tour guide','Travel tax & insurance included'],
+    cons:['3-star only','Wide price range depending on dates'],
+    itinerary:[
+      {day:'DAY 1',title:'Free Day (Arrival, Da Nang)',detail:'Arrival & hotel check-in · Free Day'},
+      {day:'DAY 2',title:'Ba Na Hills + Da Nang',detail:"Ba Na Hills + Cable Car · French Village & Golden Bridge · Le Jardin D'Amour & Fantasy Park · Dragon Bridge & Love Bridge · ✦ Breakfast + Lunch + Dinner"},
+      {day:'DAY 3',title:'Non Nuoc Stone Village + Hoi An',detail:'Non Nuoc Stone Village · Bay Mau Water Coconut Forest + Basket Boat · Hoi An Ancient Town + Japanese Bridge · Phuc Kien Assembly Hall & APEC Park · Pink Church & Silk Shop · ✦ Breakfast + Lunch + Dinner'},
+    ]
+  },
+  { id:'rior', name:'Rior Wanders Travel', short:'Rior Wanders',
+    dest:'Hanoi + Halong Bay', tier:['3'],
+    price4:null, price3:37619,
+    priceDisp3:'₱37,619–49,619', priceSub:'per pax (3★)',
+    airline:'Vietnam Airlines', flight:'🛫 05:20 · ↩ 00:10',
+    meals:'3', mealsLabel:'(2B 1L)', baggage:'7kg carry only', days:4,
+    isRec:false, isStrategic:false,
+    barColor:'#e74c3c',
+    pros:['Only agency with Halong Bay itinerary','Kayak/bamboo boat ride included','Full bus + tour guide'],
+    cons:['3-star only','4-day trip (1 extra leave day needed)','7kg carry-on only','Tipping & insurance NOT included'],
+    itinerary:[
+      {day:'DAY 1',title:'Hanoi City Tour',detail:'Ho Chi Minh Complex · One Pillar Pagoda & HCM Mausoleum · Hoan Kiem Lake & Ngoc Son Temple · Hanoi Old Quarter & Train Street'},
+      {day:'DAY 2',title:'Halong Bay Cruise',detail:'Halong Bay Cruise · Dog Rock, Incense Burner, Fighting Cock Cave exploration · ✦ Breakfast + Lunch (on cruise)'},
+      {day:'DAY 3',title:'Free Day (Hanoi)',detail:'Free Day (Hanoi) · ✦ Breakfast'},
+      {day:'DAY 4',title:'Departure',detail:'Departure'},
+    ]
+  },
+  { id:'trippy', name:'Trippy Travel & Tours', short:'Trippy',
+    dest:'Da Nang', tier:['3'],
+    price4:null, price3:39355,
+    priceDisp3:'₱39,355', priceSub:'per pax (3★)',
+    airline:'Cebu Pacific', flight:'🛫 19:50 · ↩ 22:30 · Direct',
+    meals:'4', mealsLabel:'(2B+Buffet L+1D)', baggage:'7kg carry only', days:3,
+    isRec:false, isStrategic:false,
+    barColor:'#e91e8c',
+    pros:['4 meals incl. buffet lunch','Ba Na Hills + cable car included','Direct flight','Travel tax & insurance included'],
+    cons:['3-star only','Higher price point for 3★ tier'],
+    itinerary:[
+      {day:'DAY 1',title:'Free Day (Arrival, Da Nang)',detail:'Arrival & hotel check-in · Free Day'},
+      {day:'DAY 2',title:'Ba Na Mountain + Da Nang',detail:'Ba Na Mountain with cable car · French Village & Golden Bridge · Debay Wine Cellar (Winery Museum) · ✦ Breakfast + Buffet Lunch + Dinner'},
+      {day:'DAY 3',title:'Da Nang City + Departure',detail:'Dragon Bridge & Love Bridge · APEC Sculpture Park & Pink Church · Han Market · ✦ Breakfast'},
+    ]
+  },
+  { id:'his1', name:'H.I.S. Travel — Ho Chi Minh', short:'HIS (1) HCMC',
+    dest:'Ho Chi Minh City + My Tho', tier:['4'],
+    price4:41620, price3:null,
+    priceDisp4:'₱41,620', priceSub:'+₱7,620 single supp (Apr 17–20)',
+    airline:'Cebu Pacific', flight:'🛫 19:10 · ↩ 00:50',
+    meals:'7', mealsLabel:'(3B 2L 2D)', baggage:'20kg per way', days:4,
+    isRec:false, isStrategic:true,
+    barColor:'#3498db',
+    pros:['7 meals included','20kg baggage per way','Cu Chi Tunnels — unique historical experience','Mekong Delta + sampan ride','Happy Life Green Hotel (4★) confirmed'],
+    cons:['Ho Chi Minh City — not Da Nang','4-day itinerary (1 extra leave day needed)','₱16,132 more per pax vs Covenant','Tipping not included'],
+    itinerary:[
+      {day:'DAY 1',title:'Free Day (Ho Chi Minh City)',detail:'Arrival · Free Day (Ho Chi Minh City)'},
+      {day:'DAY 2',title:'HCMC City Tour',detail:'Former President Palace · War Remnants Museum · Cu Chi Tunnels · Ben Thanh Market · ✦ Breakfast + Buffet Lunch + Dinner'},
+      {day:'DAY 3',title:'My Tho + Mekong Delta',detail:'My Tho – Dragon, Unicorn, Turtle & Phoenix Islets · Floating fish house & Thoi Son Island · Vinh Trang Pagoda + Sampan ride · ✦ Breakfast + Buffet Lunch + Dinner'},
+      {day:'DAY 4',title:'Free Day + Departure',detail:'Free Day (Ho Chi Minh City) · ✦ Breakfast'},
+    ]
+  },
+  { id:'his2', name:'H.I.S. Travel — Da Nang / Hoi An', short:'HIS (2) Da Nang',
+    dest:'Da Nang + Hoi An', tier:['4'],
+    price4:53620, price3:null,
+    priceDisp4:'₱53,620', priceSub:'+₱7,620 single supp (May 22–25)',
+    airline:'Cebu Pacific', flight:'🛫 19:50 · ↩ 22:30 · Direct',
+    meals:'9', mealsLabel:'(3B 3L 3D)', baggage:'20kg per way', days:4,
+    isRec:false, isStrategic:true,
+    barColor:'#8e44ad',
+    pros:['Most meals overall — 9 total','Ba Na Hills cable car included','20kg baggage per way','Angel Hotel (4★) Da Nang confirmed','Basket boat + Marble Mountains + APEC Park'],
+    cons:['Most expensive: ₱53,620/pax','4-day trip (1 extra leave day needed)','Tipping not included','Single supp: +₱7,620/pax'],
+    itinerary:[
+      {day:'DAY 1',title:'Free Day (Da Nang)',detail:'Arrival · Free Day (Da Nang)'},
+      {day:'DAY 2',title:'Hoi An Ancient Town',detail:"Bay Mau Water Coconut Forest + Basket Boat · Hoi An Ancient Town · Phuc Kien Assembly Hall · Tan Ky Merchant's House & Japanese Bridge · ✦ Breakfast + Lunch + Dinner"},
+      {day:'DAY 3',title:'Bana Hills',detail:'Bana Hills with cable cars · Old French Villas & Nui Chua Peak · Fantasy Park & Golden Bridge · Vong Nguyet Hills · ✦ Breakfast + Lunch + Dinner'},
+      {day:'DAY 4',title:'Da Nang City + Departure',detail:'Linh Ung Pagoda & Son Tra Marina · Non Nuoc Stone Village · Marble Mountains & Golden Bridge · Dragon Bridge · Han River + Love Bridge + APEC Park · Han Market · ✦ Breakfast + Lunch + Dinner'},
+    ]
+  },
+];
+
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+let hotelFilter = 'all'; // 'all','4','3'
+const selStates = { cmp: new Set(), itin: new Set() };
+// Init itin as "all selected"
+AGENCIES.forEach(a => { selStates.itin.add(a.id); });
+let cmpView = 'pc'; // 'pc' | 'full'
+
+// ── helpers ──
+function visibleAgencies() {
+  return AGENCIES.filter(a => {
+    if (hotelFilter === 'all') return true;
+    return a.tier.includes(hotelFilter);
+  });
+}
+function getLoPrice(ag) {
+  if (hotelFilter === '4') return ag.price4;
+  if (hotelFilter === '3') return ag.price3;
+  return ag.price3 ? Math.min(ag.price3, ag.price4 || Infinity) : ag.price4;
+}
+function getDispPrice(ag) {
+  if (hotelFilter === '4' && ag.priceDisp4) return ag.priceDisp4;
+  if (hotelFilter === '3' && ag.priceDisp3) return ag.priceDisp3;
+  return ag.priceDisp4 || ag.priceDisp3;
+}
+function gridCols(n) {
+  if (n <= 1) return 'g1';
+  if (n === 2) return 'g2';
+  if (n === 3) return 'g3';
+  return 'g4';
+}
+
+// ══════════════════════════════════════════════════
+// HOTEL TOGGLE
+// ══════════════════════════════════════════════════
+function toggleHotel(star) {
+  if (hotelFilter === star) hotelFilter = 'all';
+  else hotelFilter = star;
+  document.getElementById('hbtn4').className = 'hotel-btn' + (hotelFilter==='4'||hotelFilter==='all'?' on4':'');
+  document.getElementById('hbtn3').className = 'hotel-btn' + (hotelFilter==='3'||hotelFilter==='all'?' on3':'');
+  // reset panel-specific selections to visible agencies
+  const vis = visibleAgencies().map(a=>a.id);
+  selStates.itin = new Set(vis);
+  renderAll();
+}
+
+// ══════════════════════════════════════════════════
+// TAB NAVIGATION
+// ══════════════════════════════════════════════════
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════
+// COMPARE VIEW MODE
+// ══════════════════════════════════════════════════
+function setCmpView(mode) {
+  cmpView = mode;
+  const btnPc   = document.getElementById('view-btn-pc');
+  const btnFull = document.getElementById('view-btn-full');
+  if (mode === 'pc') {
+    btnPc.style.background   = '#0F2044';
+    btnPc.style.color        = '#fff';
+    btnFull.style.background = 'transparent';
+    btnFull.style.color      = '#94A3B8';
+  } else {
+    btnFull.style.background = '#0F2044';
+    btnFull.style.color      = '#fff';
+    btnPc.style.background   = 'transparent';
+    btnPc.style.color        = '#94A3B8';
+  }
+  renderCmpOutput();
+}
+function selAll(ns) {
+  visibleAgencies().forEach(a => selStates[ns].add(a.id));
+  renderSelector(ns);
+}
+function clearSel(ns) {
+  selStates[ns].clear();
+  renderSelector(ns);
+}
+function toggleSel(ns, id) {
+  if (selStates[ns].has(id)) selStates[ns].delete(id);
+  else selStates[ns].add(id);
+  renderSelector(ns);
+}
+function renderSelector(ns) {
+  const vis = visibleAgencies();
+  const containerId = ns+'-toggles';
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = vis.map(ag => {
+    const on = selStates[ns].has(ag.id);
+    const tLabel = ag.tier.map(t=>t+'★').join('/');
+    return `<div class="ag-tog ${on?'on':''}" onclick="toggleSel('${ns}','${ag.id}')">
+      <div class="tog-box"></div>
+      <div><div class="tog-name">${ag.name}</div><div class="tog-tier">${tLabel} · ${ag.dest}</div></div>
+    </div>`;
+  }).join('');
+  // count
+  const countEl = document.getElementById(ns+'-count');
+  if (countEl) {
+    const n = selStates[ns].size;
+    countEl.innerHTML = n === vis.length
+      ? '<strong>All</strong> agencies shown'
+      : `<strong>${n}</strong> of ${vis.length} shown`;
+  }
+  if (ns === 'cmp') {
+    document.getElementById('cmp-count').textContent = selStates.cmp.size + ' selected';
+    renderCmpOutput();
+  }
+  if (ns === 'itin') renderItinGrid();
+}
+
+// ══════════════════════════════════════════════════
+// OVERVIEW TABLE
+// ══════════════════════════════════════════════════
+function renderOverview() {
+  const tbody = document.getElementById('ov-tbody');
+  const vis = visibleAgencies();
+  if (!vis.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text3)">No agencies match the selected tier.</td></tr>'; return; }
+  tbody.innerHTML = vis.map(ag => {
+    const tierBadges = ag.tier.map(t=>`<span class="tbadge ${t==='4'?'t4':'t3'}">${t}★ Hotel</span>`).join(' ');
+    const priceHtml = ag.tier.length===2
+      ? `<span class="phi" style="font-size:13px">${ag.priceDisp3}</span><span class="psub">4★: ${ag.priceDisp4}</span>`
+      : `<span class="phi ${ag.isRec?'lo':''}">${getDispPrice(ag)}</span>`;
+    const bestTag = ag.isRec ? `<div class="btag">★ ${ag.recLabel}</div>` : '';
+    return `<tr>
+      <td><span class="ag-name">${ag.name}</span><span class="ag-dest">${ag.dest}</span>${bestTag}</td>
+      <td><div class="tcol">${tierBadges}</div></td>
+      <td>${priceHtml}</td>
+      <td style="font-size:11px;color:var(--text2)">${ag.dest}</td>
+      <td><span class="aln">${ag.airline}</span><span class="flt">${ag.flight}</span></td>
+      <td><strong style="color:#fff">${ag.meals}</strong> <span style="font-size:10px;color:var(--text3)">${ag.mealsLabel}</span></td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text2)">${ag.baggage}</td>
+      <td style="font-weight:600;font-family:'IBM Plex Mono',monospace">${ag.days}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════
+// PRICES TAB
+// ══════════════════════════════════════════════════
+function renderPrices() {
+  const vis = visibleAgencies();
+  // Separate into tiers for the two-panel horizontal bars
+  const t4 = vis.filter(a=>a.tier.includes('4') && a.price4!=null);
+  const t3 = vis.filter(a=>a.tier.includes('3') && a.price3!=null);
+  const panelHtml = (list, tier) => {
+    if (!list.length) return '';
+    const sorted = [...list].sort((a,b)=>(tier==='4'?a.price4:a.price3)-(tier==='4'?b.price4:b.price3));
+    const maxVal = Math.max(...sorted.map(a=>tier==='4'?a.price4:a.price3));
+    const minIdx = 0;
+    const maxIdx = sorted.length-1;
+    const rows = sorted.map((ag,i) => {
+      const val = tier==='4'?ag.price4:ag.price3;
+      const dispVal = tier==='4'?ag.priceDisp4:ag.priceDisp3;
+      const pct = Math.max(15, Math.round((val/maxVal)*92));
+      const cls = i===minIdx ? 'hf-green' : i===maxIdx ? 'hf-red' : 'hf-blue';
+      // label: short name + w/o meals note for Al-Rayah lowest
+      const label = ag.short + (tier==='3'&&ag.id==='alrayah'&&i===0?' (w/o meals)':'')
+                              + (tier==='4'&&ag.id==='alrayah'&&i===0?' (w/o meals)':'')
+                              + (tier==='3'&&ag.id==='alrayah'&&i>0?' (w/ meals)':'');
+      return `<div class="hbar-row">
+        <div class="hbar-label">${label}</div>
+        <div class="hbar-track"><div class="hbar-fill ${cls}" style="width:${pct}%"><span class="hbar-val">${tier==='3'?ag.priceDisp3:ag.priceDisp4}</span></div></div>
+      </div>`;
+    }).join('');
+    const tagCls = tier==='4'?'t4tag':'t3tag';
+    const tagLabel = tier==='4'?'4-Star Packages':'3-Star Packages';
+    return `<div class="price-panel"><div class="panel-tag ${tagCls}">${tagLabel}</div>${rows}</div>`;
+  };
+  document.getElementById('price-panels').innerHTML = panelHtml(t4,'4') + panelHtml(t3,'3');
+
+  // Column chart — lowest price per agency
+  const chartData = vis.map(ag => ({
+    name: ag.short,
+    val: getLoPrice(ag) || Math.min(ag.price4||Infinity, ag.price3||Infinity),
+    color: ag.barColor
+  })).filter(d=>d.val);
+  const maxC = Math.max(...chartData.map(d=>d.val));
+  const colHtml = chartData.map(d => {
+    const hPct = Math.round((d.val/60000)*100);
+    const h = Math.max(8, Math.round(160*hPct/100));
+    return `<div class="col-bar-wrap">
+      <div class="col-val" style="font-family:'IBM Plex Mono',monospace;font-size:8px;color:var(--text3);margin-bottom:2px;">₱${Math.round(d.val/1000)}K</div>
+      <div class="col-bar" style="height:${h}px;background:${d.color};"></div>
+      <div class="col-label" style="font-size:9px;color:var(--text3);text-align:center;margin-top:6px;line-height:1.3;word-break:break-word;">${d.name}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('col-chart').innerHTML = colHtml;
+
+  // Stat callouts
+  const allPrices = vis.flatMap(ag => {
+    const ps = [];
+    if (ag.price4) ps.push({ag,val:ag.price4,tier:'4★',disp:ag.priceDisp4});
+    if (ag.price3) ps.push({ag,val:ag.price3,tier:'3★',disp:ag.priceDisp3});
+    return ps;
+  });
+  const t4prices = allPrices.filter(p=>p.tier==='4★');
+  const t3prices = allPrices.filter(p=>p.tier==='3★');
+  const lo4 = t4prices.length ? t4prices.reduce((a,b)=>a.val<b.val?a:b) : null;
+  const lo3 = t3prices.length ? t3prices.reduce((a,b)=>a.val<b.val?a:b) : null;
+  const all = [...t4prices,...t3prices];
+  const hiAll = all.length ? all.reduce((a,b)=>a.val>b.val?a:b) : null;
+  const lo3wLabel = lo3 ? `${lo3.ag.short} – ${lo3.disp}/pax (w/o meals)` : '—';
+  const gap = hiAll && lo4 ? hiAll.val - lo4.val : 0;
+  document.getElementById('stat-callouts').innerHTML = `
+    <div class="stat-card green-card"><span class="stat-icon">✓</span><div class="stat-content"><div class="stat-label">Lowest 4★</div><div class="stat-val g">${lo4?`<em>${lo4.ag.short} – ${lo4.disp}/pax</em>`:'—'}</div></div></div>
+    <div class="stat-card green-card"><span class="stat-icon">✓</span><div class="stat-content"><div class="stat-label">Lowest 3★</div><div class="stat-val g">${lo3?`<em>${lo3wLabel}</em>`:'—'}</div></div></div>
+    <div class="stat-card red-card"><span class="stat-icon">✗</span><div class="stat-content"><div class="stat-label">Highest Overall</div><div class="stat-val r">${hiAll?`<em>${hiAll.ag.short} – ${hiAll.disp}/pax</em>`:'—'}</div></div></div>
+    <div class="stat-card gold-card"><span class="stat-icon">💡</span><div class="stat-content"><div class="stat-label">Price Gap</div><div class="stat-val a"><em>₱${gap.toLocaleString()} between cheapest and most expensive</em></div></div></div>
+  `;
+}
+
+// ══════════════════════════════════════════════════
+// COMPARE OUTPUT
+// ══════════════════════════════════════════════════
+function renderCmpOutput() {
+  const list = AGENCIES.filter(a => selStates.cmp.has(a.id) && visibleAgencies().find(v=>v.id===a.id));
+  const out = document.getElementById('cmp-output');
+  if (!list.length) { out.innerHTML = `<div class="empty-box"><strong>No agencies selected</strong>Tick agencies above to compare side by side.</div>`; return; }
+  const n = list.length;
+
+  if (cmpView === 'pc') {
+    // ── Pros & Cons view ──
+    const cards = list.map(ag => {
+      const price = getDispPrice(ag);
+      const tierBadges = ag.tier.map(t=>`<span class="tbadge ${t==='4'?'t4':'t3'}" style="margin-right:3px">${t}★</span>`).join('');
+      const borderCls = ag.isRec ? 'rec-border' : ag.isStrategic ? 'strat-border' : '';
+      const pros = ag.pros.map(p=>`<li>${p}</li>`).join('');
+      const cons = ag.cons.map(c=>`<li>${c}</li>`).join('');
+      return `<div class="pc-card ${borderCls}">
+        <div class="pc-card-head">
+          <div><div class="pc-card-name">${ag.name}</div><div class="pc-card-dest">${ag.dest} · ${ag.days}D</div><div style="margin-top:6px">${tierBadges}</div></div>
+          <div class="pc-price">${price}</div>
+        </div>
+        <div class="pc-body">
+          <div class="pros-col"><div class="pcc-title g">✔ Pros</div><ul class="pcc-list">${pros}</ul></div>
+          <div class="cons-col"><div class="pcc-title r">✖ Cons</div><ul class="pcc-list">${cons}</ul></div>
+        </div>
+      </div>`;
+    }).join('');
+    out.innerHTML = `<div class="pc-grid ${gridCols(n)}">${cards}</div>`;
+
+  } else {
+    // ── Full Details view ──
+    const cards = list.map(ag => {
+      const tierBadges = ag.tier.map(t=>`<span class="tbadge ${t==='4'?'t4':'t3'}" style="margin-right:4px">${t}★</span>`).join('');
+      const price = getDispPrice(ag);
+      const cardCls = ag.isRec ? 'rec' : ag.isStrategic ? 'strat' : '';
+      const ribbon = ag.isRec
+        ? `<div class="cmp-ribbon rb-g">★ ${ag.recLabel}</div>`
+        : ag.isStrategic ? `<div class="cmp-ribbon rb-i">◆ Strategic Partner</div>` : '';
+      const pros = ag.pros.map(p=>`<li>${p}</li>`).join('');
+      const cons = ag.cons.map(c=>`<li>${c}</li>`).join('');
+      const days = ag.itinerary.map(d=>`<div class="itin-day" style="margin-bottom:6px"><div class="day-tag">${d.day}</div><div><div class="day-title">${d.title}</div><div class="day-detail">${d.detail}</div></div></div>`).join('');
+      return `<div class="cmp-card ${cardCls}">
+        <div class="cmp-strip"></div>
+        <div class="cmp-head">
+          <div><div class="cmp-agency">${ag.name}</div><div class="cmp-dest">${ag.dest} · ${ag.days}D · ${ag.airline}</div><div style="margin-top:7px">${tierBadges}</div></div>
+          <div class="cmp-price-block"><div class="cmp-price">${price}</div><div class="cmp-pnote">${ag.priceSub}</div></div>
+        </div>
+        <div class="cmp-body">
+          <div class="cmp-meta">
+            <div><span class="cm-label">Meals</span><span class="cm-val">${ag.meals} ${ag.mealsLabel}</span></div>
+            <div><span class="cm-label">Baggage</span><span class="cm-val">${ag.baggage}</span></div>
+            <div><span class="cm-label">Flight</span><span class="cm-val">${ag.flight.replace('🛫 ','')}</span></div>
+          </div>
+          <div class="cmp-pc">
+            <div><div class="cpc-t p"><span class="cpc-dot"></span>Pros</div><ul class="cpc-list pl">${pros}</ul></div>
+            <div><div class="cpc-t c"><span class="cpc-dot"></span>Cons</div><ul class="cpc-list cl">${cons}</ul></div>
+          </div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;">Itinerary</div>
+            <div class="itin-days">${days}</div>
+          </div>
+          ${ribbon}
+        </div>
+      </div>`;
+    }).join('');
+    out.innerHTML = `<div class="cmp-grid ${gridCols(n)}">${cards}</div>`;
+  }
+}
+
+// ══════════════════════════════════════════════════
+// ITINERARY
+// ══════════════════════════════════════════════════
+function renderItinGrid() {
+  const list = AGENCIES.filter(a => selStates.itin.has(a.id) && visibleAgencies().find(v=>v.id===a.id));
+  const grid = document.getElementById('itin-grid');
+  grid.className = 'itin-grid ' + gridCols(list.length);
+  if (!list.length) { grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1"><strong>No agencies selected</strong>Select agencies above to view itineraries.</div>`; return; }
+  grid.innerHTML = list.map(ag => {
+    const tierBadges = ag.tier.map(t=>`<span class="tbadge ${t==='4'?'t4':'t3'}" style="margin-right:3px">${t}★</span>`).join('');
+    const days = ag.itinerary.map(d=>`<div class="itin-day"><div class="day-tag">${d.day}</div><div><div class="day-title">${d.title}</div><div class="day-detail">${d.detail}</div></div></div>`).join('');
+    return `<div class="itin-card">
+      <div class="itin-name">${ag.name}</div>
+      <div class="itin-meta">${tierBadges}<span style="color:var(--text3)">·</span>${ag.dest}</div>
+      <div class="itin-days">${days}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════
+// RENDER ALL
+// ══════════════════════════════════════════════════
+function renderAll() {
+  renderOverview();
+  renderPrices();
+  renderSelector('cmp');
+  renderSelector('itin');
+}
+
+renderAll();
+</script>
+</body>
+</html>
